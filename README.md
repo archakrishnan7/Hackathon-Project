@@ -1,4 +1,4 @@
-# Truthly — Human News and Claim Verification
+# Truthly —  News and Claim Verification
 
 Truthly lets people browse news, save and submit articles, ask for claims to be checked, and have trusted human Verifiers record evidence and decisions. Submitted, draft, and under-review items are never presented as confirmed news.
 
