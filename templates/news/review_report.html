@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Review: {{ report.headline }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'review_queue' %}">← Back to queue</a>
+<div class="review-layout">
+  <article class="detail">
+    <div class="card-top"><span class="category">{{ report.get_category_display }}</span><span class="status status-{{ report.status }}">{{ report.get_status_display }}</span></div>
+    <h1>{{ report.headline }}</h1><p>{{ report.description|linebreaksbr }}</p>
+    <dl class="details-grid"><div><dt>Location</dt><dd>{{ report.location }}</dd></div><div><dt>Date and time</dt><dd>{{ report.occurred_at|date:"M j, Y, P" }}</dd></div></dl>
+    <p><strong>Claim source:</strong> <a href="{{ report.source_link }}" target="_blank" rel="noopener">{{ report.source_link }}</a></p>
+    {% if report.media.all %}<h2>Attached media</h2><div class="media-list">{% for item in report.media.all %}{% if ".mp4" in item.file.name or ".webm" in item.file.name %}<video controls src="{{ item.file.url }}"></video>{% else %}<a href="{{ item.file.url }}" target="_blank"><img src="{{ item.file.url }}" alt="Uploaded report evidence"></a>{% endif %}{% endfor %}</div>{% endif %}
+    {% if report.media.all %}<h2>Image license information</h2>{% for item in report.media.all %}<article class="evidence"><strong>{% if item.license_status == "valid" %}VALID{% elif item.license_status == "expired" %}EXPIRED{% elif item.license_status == "expiring-soon" %}EXPIRING SOON{% elif item.license_status == "restricted" or item.license_status == "region-restricted" or item.license_status == "revoked" %}RESTRICTED{% else %}UNKNOWN{% endif %}</strong>{% if item.license_status == "unknown" %}<p>License status unknown — no matching license record was found.</p>{% endif %}{% if item.license_source %}<br>Source: <a href="{{ item.license_source }}" target="_blank">{{ item.license_source }}</a>{% endif %}{% if item.rights_holder %}<br>Rights holder: {{ item.rights_holder }}{% endif %}{% if item.license_reference %}<br>License/reference: {{ item.license_reference }}{% endif %}{% if item.license_terms %}<br>License terms: {{ item.license_terms }}{% endif %}{% if item.license_expiry %}<br>Expiry date: {{ item.license_expiry|date:"M j, Y" }}{% endif %}{% if item.permitted_regions %}<br>Allowed region: {{ item.permitted_regions }}{% endif %}{% if item.attribution_requirement %}<br>Attribution requirement: {{ item.attribution_requirement }}{% endif %}{% if item.license_status == "unknown" %}<br><small>This is not proof that the image is unlicensed.</small>{% endif %}</article>{% endfor %}{% endif %}
+    <h2>Place/category restriction check</h2>
+    {% if report.restriction_status == "found" %}<article class="evidence"><strong>Restriction record found</strong><p>Region: {{ report.restriction_region }}</p><p>{{ report.restriction_detail|linebreaksbr }}</p>{% if report.restriction_source %}<p>Official/reference source: <a href="{{ report.restriction_source }}" target="_blank">{{ report.restriction_source }}</a></p>{% endif %}</article>{% elif report.restriction_status == "none" %}<article class="evidence"><strong>No matching restriction record</strong><p>{{ report.restriction_detail }}</p></article>{% else %}<article class="evidence"><strong>Restriction check not run</strong><p>This draft has not entered the checking workflow.</p></article>{% endif %}
+    <h2>Evidence recorded</h2>{% for item in report.evidence.all %}<article class="evidence"><strong>{{ item.title }}</strong> — {{ item.get_stance_display }}<br><a href="{{ item.url }}" target="_blank">{{ item.url }}</a>{% if item.notes %}<p>{{ item.notes }}</p>{% endif %}</article>{% empty %}<p>No evidence added yet.</p>{% endfor %}
+  </article>
+  <aside class="review-panel">
+    <h2>Add evidence source</h2>
+    <form method="post">{% csrf_token %}{% for field in evidence_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button type="submit" name="add_evidence" value="1">Add evidence</button></form>
+    <hr>
+    <h2>Record decision</h2>
+    <form method="post">{% csrf_token %}{% for field in review_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button type="submit">Save review</button></form>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="form-page auth-page"><p class="eyebrow">Welcome back</p><h1>Log in to Truthly</h1><p>Use your account to submit news or request a claim check.</p>
+{% if form.errors %}<div class="errorlist">The username or password was not valid. Please try again.</div>{% endif %}
+<form method="post">{% csrf_token %}<div class="field"><label for="id_username">Username</label><input type="text" name="username" id="id_username" autocomplete="username" autofocus required></div><div class="field"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit" class="full-button">Log in</button></form>
+<p class="auth-switch">New here? <a href="{% url 'register' %}">Create an account</a></p></div>
+{% endblock %}

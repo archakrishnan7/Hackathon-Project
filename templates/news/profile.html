@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="form-page profile-page"><p class="eyebrow">Account</p><h1>{{ profile_user.first_name|default:profile_user.username }}</h1><dl class="details-grid"><div><dt>Username</dt><dd>{{ profile_user.username }}</dd></div><div><dt>Name</dt><dd>{{ profile_user.get_full_name|default:"Not provided" }}</dd></div><div><dt>Email</dt><dd>{{ profile_user.email|default:"Not provided" }}</dd></div></dl></div>
+{% endblock %}

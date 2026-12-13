@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Truthly News{% endblock %}
+{% block content %}
+{% if alerts %}
+<div class="breaking-alerts" aria-label="Breaking news alerts">
+  {% for alert in alerts %}<div class="breaking-alert"><strong>Breaking news:</strong> {{ alert.message }}</div>{% endfor %}
+</div>
+<aside class="feed-aside" aria-label="Useful Truthly information">
+  <section class="aside-block">
+    <p class="eyebrow">From the newsroom</p>
+    <h2>Recently updated</h2>
+    {% for report in reports|slice:":4" %}
+    <div class="aside-item"><a href="{% url 'report_detail' report.pk %}">{{ report.headline }}</a><div class="meta">{{ report.updated_at|date:"M j" }}</div></div>
+    {% endfor %}
+  </section>
+  <section class="aside-block">
+    <p class="eyebrow">How Truthly works</p>
+    <h2>Human review for news checks</h2>
+    <p>News-check requests may be reviewed by trusted Verifiers. Published articles follow the Truthly image-license publishing flow.</p>
+  </section>
+</aside>
+{% endif %}
+<section class="page-heading">
+  <div><p class="eyebrow">Today on Truthly</p><h1>Beyond the headlines, discover the truth.</h1></div>
+</section>
+<form class="feed-tools" method="get">
+  <div class="search-field"><label for="news-search">Search news</label><input id="news-search" type="search" name="q" value="{{ search }}" placeholder="Headline, location, or topic"></div>
+  <input type="hidden" name="category" value="{{ selected_category|default:'' }}">
+  <input type="hidden" name="status" value="{{ selected_status|default:'' }}">
+  <button type="submit">Search</button>
+</form>
+<nav class="category-tabs" aria-label="Filter by category">
+  <a class="{% if not selected_category %}active{% endif %}" href="?{% if selected_status %}status={{ selected_status }}&amp;{% endif %}{% if search %}q={{ search|urlencode }}{% endif %}">All</a>
+  {% for value,label in categories %}
+  {% if value != "crime" and value != "weather" and value != "other" %}
+  <a class="{% if selected_category == value %}active{% endif %}" href="?category={{ value }}{% if selected_status %}&amp;status={{ selected_status }}{% endif %}{% if search %}&amp;q={{ search|urlencode }}{% endif %}">{{ label }}</a>
+  {% endif %}
+  {% endfor %}
+</nav>
+{% if reports %}
+<div class="feed-layout">
+<div class="news-grid">
+  {% for report in reports %}
+  <article class="story-card">
+    {% if report.media.all %}
+      {% for item in report.media.all|slice:":1" %}
+        {% if ".mp4" not in item.file.name and ".webm" not in item.file.name %}<a class="story-image" href="{% url 'report_detail' report.pk %}"><img src="{{ item.file.url }}" alt=""></a>{% endif %}
+      {% endfor %}
+    {% endif %}
+    <div class="story-body">
+    <div class="card-top">
+      <span class="category">{{ report.get_category_display }}</span>
+    </div>
+    <h2><a href="{% url 'report_detail' report.pk %}">{{ report.headline }}</a></h2>
+    <p class="story-summary">{{ report.description|truncatewords:24 }}</p>
+    <div class="meta"><span>{{ report.location }}</span><span>{{ report.occurred_at|date:"M j, Y, P" }}</span></div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<aside class="feed-aside" aria-label="Useful Truthly information">
+  <section class="aside-block">
+    <p class="eyebrow">From the newsroom</p>
+    <h2>Recently updated</h2>
+    {% for report in reports|slice:":4" %}
+    <div class="aside-item">
+      <a href="{% url 'report_detail' report.pk %}">{{ report.headline }}</a>
+      <div class="meta">{{ report.updated_at|date:"M j" }}</div>
+    </div>
+    {% endfor %}
+  </section>
+  <section class="aside-block">
+    <p class="eyebrow">How Truthly works</p>
+    <h2>Human review for news checks</h2>
+    <p>Separate news-check requests may be reviewed by trusted Verifiers. Published articles use the direct license-publishing flow.</p>
+  </section>
+</aside>
+</div>
+{% else %}
+<div class="empty"><h2>No reports found</h2><p>Try changing the filters or submit a report.</p></div>
+{% endif %}
+{% endblock %}

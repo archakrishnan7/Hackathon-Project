@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ report.headline }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'feed' %}">← Back to feed</a>
+<article class="detail">
+  <div class="card-top"><span class="category">{{ report.get_category_display }}</span><span class="status status-{{ report.status }}">{{ report.get_status_display }}</span></div>
+  <h1>{{ report.headline }}</h1>
+  {% if report.source_type == "claim" and report.status == "submitted" or report.source_type == "claim" and report.status == "under_review" %}<div class="warning banner">Unverified: a human Verifier has not made a final decision.</div>{% endif %}
+  <section><p class="eyebrow">Summary</p><p class="article-body">{{ report.description|linebreaksbr }}</p></section>
+  {% if report.article_text %}<section><p class="eyebrow">Article</p><div class="article-body">{{ report.article_text|linebreaksbr }}</div></section>{% endif %}
+  <dl class="details-grid">
+    <div><dt>Location</dt><dd>{{ report.location }}</dd></div>
+    <div><dt>Date and time</dt><dd>{{ report.occurred_at|date:"M j, Y, P" }}</dd></div>
+    <div><dt>Submitted</dt><dd>{{ report.created_at|date:"M j, Y, P" }}</dd></div>
+  </dl>
+  {% if report.source_link %}<p><strong>Original source:</strong> <a href="{{ report.source_link }}" target="_blank" rel="noopener">{{ report.source_link }}</a></p>{% endif %}
+
+  {% if report.media.all %}
+  <section><h2>Attached media and image checks</h2><div class="media-list">{% for item in report.media.all %}
+    {% if ".mp4" in item.file.name or ".webm" in item.file.name %}<video controls src="{{ item.file.url }}"></video>{% else %}<a href="{{ item.file.url }}" target="_blank"><img src="{{ item.file.url }}" alt="Evidence attached to this report"></a>{% endif %}
+  {% endfor %}</div>{% for item in report.media.all %}<article class="evidence"><strong>Image license status:</strong>
+    {% if item.license_status == "valid" %}VALID
+    {% elif item.license_status == "expired" %}EXPIRED
+    {% elif item.license_status == "expiring-soon" %}EXPIRING SOON
+    {% elif item.license_status == "restricted" or item.license_status == "region-restricted" or item.license_status == "revoked" %}RESTRICTED
+    {% else %}UNKNOWN{% endif %}
+    {% if item.license_status == "unknown" %}<p>License status unknown — no matching license record was found.</p>{% endif %}
+    {% if item.license_source %}<br>Source: <a href="{{ item.license_source }}" target="_blank">{{ item.license_source }}</a>{% endif %}
+    {% if item.rights_holder %}<br>Rights holder: {{ item.rights_holder }}{% endif %}
+    {% if item.license_reference %}<br>License/reference: {{ item.license_reference }}{% endif %}
+    {% if item.license_terms %}<br>License terms: {{ item.license_terms }}{% endif %}
+    {% if item.license_expiry %}<br>Expiry date: {{ item.license_expiry|date:"M j, Y" }}{% endif %}
+    {% if item.permitted_regions %}<br>Allowed region: {{ item.permitted_regions }}{% endif %}
+    {% if item.attribution_requirement %}<br>Attribution requirement: {{ item.attribution_requirement }}{% endif %}
+    {% if item.license_status == "unknown" %}<br><small>This is not proof that the image is unlicensed.</small>{% endif %}
+    {% if item.license_detail %}<br><small>Demo data: {{ item.license_detail }}</small>{% endif %}
+  </article>{% endfor %}</section>
+  {% endif %}
+
+  <section>
+    <h2>Place/category restriction check</h2>
+    {% if report.restriction_status == "found" %}
+      <article class="evidence"><strong>Restriction record found</strong><p>Region: {{ report.restriction_region }}</p><p>{{ report.restriction_detail|linebreaksbr }}</p>{% if report.restriction_source %}<p>Official/reference source: <a href="{{ report.restriction_source }}" target="_blank" rel="noopener">{{ report.restriction_source }}</a></p>{% endif %}</article>
+    {% elif report.restriction_status == "none" %}
+      <article class="evidence"><strong>No matching restriction record</strong><p>{{ report.restriction_detail }}</p></article>
+    {% else %}
+      <article class="evidence"><strong>Restriction check not run</strong><p>Draft submissions are private and do not enter the checking workflow.</p></article>
+    {% endif %}
+  </section>
+
+  {% if report.source_type == "claim" %}
+    <section>
+      <h2>Verifier conclusion</h2>
+      {% if report.is_final %}
+        <p>{{ report.verifier_explanation|linebreaksbr }}</p>
+        {% if report.verifier %}<p class="meta">Decided by {{ report.verifier.get_full_name|default:report.verifier.username }} on {{ report.decided_at|date:"M j, Y, P" }}</p>{% endif %}
+      {% else %}<p>No final verifier conclusion yet.</p>{% endif %}
+    </section>
+  {% endif %}
+
+  <section><h2>Evidence links</h2>
+    {% for item in report.evidence.all %}
+      <article class="evidence"><strong>{{ item.title }}</strong> — {{ item.get_stance_display }}<br><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a>{% if item.notes %}<p>{{ item.notes|linebreaksbr }}</p>{% endif %}</article>
+    {% empty %}<p>No evidence sources have been recorded yet.</p>{% endfor %}
+  </section>
+
+  <section><h2>Status history</h2>
+    <ol class="timeline">{% for item in report.history.all %}<li><strong>{{ item.get_status_display }}</strong><span>{{ item.changed_at|date:"M j, Y, P" }}{% if item.changed_by %} · {{ item.changed_by.username }}{% endif %}</span></li>{% empty %}<li>No history available.</li>{% endfor %}</ol>
+  </section>
+</article>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Preview Article{% endblock %}
+{% block content %}
+<div class="form-page article-preview">
+  <p class="eyebrow">Edit → Check → Preview → Publish</p>
+  <h1>{{ report.headline }}</h1>
+  <p class="meta"><span>{{ report.get_category_display }}</span><span>{{ report.location }}</span><span>{{ report.occurred_at|date:"M j, Y, P" }}</span></p>
+
+  {% if report.media.all.0 %}
+  <div class="article-preview-media"><img src="{{ report.media.all.0.file.url }}" alt="Article image preview"></div>
+  {% endif %}
+
+  <section>
+    <h2>Article text</h2>
+    <div class="article-body">{{ report.article_text|default:report.description|linebreaksbr }}</div>
+  </section>
+
+  {% if report.ai_assessment_outcome %}
+  <article class="evidence" aria-label="Text classifier result">
+    <strong>{{ report.ai_assessment_outcome }}</strong>
+    <p>{{ report.ai_assessment_explanation|default:"This prediction is generated from synthetic training data and is not confirmation of factual truth." }}</p>
+  </article>
+  {% endif %}
+
+  {% for item in report.media.all %}
+  <article class="evidence license-card {% if item.license_status == "expiring-soon" %}expiring{% else %}valid{% endif %}" aria-label="Image license result">
+    <strong>{% if item.license_status == "expiring-soon" %}EXPIRING SOON{% else %}VALID{% endif %}</strong>
+    {% if item.license_source %}<p>Source: <a href="{{ item.license_source }}" target="_blank" rel="noopener">{{ item.license_source }}</a></p>{% endif %}
+    {% if item.rights_holder %}<p>Rights holder: {{ item.rights_holder }}</p>{% endif %}
+    {% if item.license_type %}<p>License type: {{ item.license_type }}</p>{% endif %}
+    {% if item.license_reference %}<p>License/reference: {{ item.license_reference }}</p>{% endif %}
+    {% if item.license_terms %}<p>License terms: {{ item.license_terms }}</p>{% endif %}
+    {% if item.license_expiry %}<p>Expiry date: {{ item.license_expiry|date:"M j, Y" }}</p>{% endif %}
+    {% if item.permitted_regions %}<p>Permitted region: {{ item.permitted_regions }}</p>{% endif %}
+    {% if item.commercial_use %}<p>Commercial use: {{ item.commercial_use|title }}</p>{% endif %}
+    {% if item.attribution_requirement %}<p>Attribution terms: {{ item.attribution_requirement }}</p>{% endif %}
+    {% if item.license_detail %}<p><small>Mock/demo DAM data: {{ item.license_detail }}</small></p>{% endif %}
+  </article>
+  {% endfor %}
+
+  {% if report.restriction_status == "found" %}
+  <article class="evidence">
+    <strong>Restriction record found</strong>
+    <p>Region: {{ report.restriction_region }}</p>
+    <p>{{ report.restriction_detail|linebreaksbr }}</p>
+    {% if report.restriction_source %}<p>Source: <a href="{{ report.restriction_source }}" target="_blank" rel="noopener">{{ report.restriction_source }}</a></p>{% endif %}
+  </article>
+  {% elif report.restriction_status == "none" %}
+  <article class="evidence">
+    <strong>No matching restriction record</strong>
+    <p>This is not legal clearance.</p>
+  </article>
+  {% endif %}
+
+  <form method="post" action="{% url 'publish_article' report.pk %}">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a class="button secondary" href="{% url 'edit_report' report.pk %}">Edit and retry</a>
+      <button type="submit">Publish to feed</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

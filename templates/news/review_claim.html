@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Review Claim{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'review_queue' %}">← Back to queue</a>
+<div class="review-layout">
+  <article class="detail">
+    <div class="card-top">
+      <span class="category">News check</span>
+      <span class="status status-{{ claim_request.status }}">{{ claim_request.get_status_display }}</span>
+    </div>
+    <h1>{{ claim_request.claim|default:"News check request" }}</h1>
+    <p>{{ claim_request.context|default:"No extra context."|linebreaksbr }}</p>
+    {% if claim_request.source_link %}<p><strong>Link:</strong> <a href="{{ claim_request.source_link }}" target="_blank">{{ claim_request.source_link }}</a></p>{% endif %}
+    {% if claim_request.media.all %}
+      <h2>Attachments</h2>
+      <div class="media-list">{% for item in claim_request.media.all %}<a href="{{ item.file.url }}" target="_blank">Open attached file</a>{% endfor %}</div>
+      {% for item in claim_request.media.all %}
+        {% if ".mp4" not in item.file.name and ".webm" not in item.file.name %}
+          <h2>Media assessment</h2>
+          <article class="evidence"><p>{{ item.ai_check_detail|default:"Text classifier cannot assess this media by itself — review needed." }}</p></article>
+          <h2>Photo license check</h2>
+          {% if item.license_status == "valid" or item.license_status == "expired" or item.license_status == "restricted" or item.license_status == "region-restricted" %}
+            <article class="evidence"><strong>{{ item.license_status|title }}</strong>{% if item.license_expiry %}<p>License expires on {{ item.license_expiry|date:"M j, Y" }}</p>{% endif %}<p>{{ item.license_detail }}</p></article>
+          {% else %}
+            <article class="evidence"><strong>License status unknown; rights need confirmation.</strong><p>No reliable DAM record matched this media. This does not prove that the owner has no license.</p></article>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    <h2>Local synthetic demo classifier</h2>
+    {% if claim_request.ai_assessment_outcome %}
+      <article class="evidence"><strong>{{ claim_request.ai_assessment_outcome }}</strong><p>{{ claim_request.ai_assessment_explanation }}</p>{% if claim_request.ai_assessment_checked_at %}<p class="meta">Checked {{ claim_request.ai_assessment_checked_at|date:"M j, Y, P" }}</p>{% endif %}</article>
+    {% elif claim_request.ai_assessment_status == "no_text" %}
+      <article class="evidence"><strong>Needs review</strong><p>Text classifier cannot assess this media by itself — review needed.</p></article>
+    {% else %}
+      <article class="evidence"><strong>Needs review</strong><p>{{ claim_request.ai_assessment_explanation|default:"classifier not trained yet" }}</p></article>
+    {% endif %}
+    <h2>Evidence recorded</h2>
+    {% for item in claim_request.evidence.all %}
+      <article class="evidence"><strong>{{ item.title }}</strong> — {{ item.get_stance_display }}<br><a href="{{ item.url }}" target="_blank">{{ item.url }}</a>{% if item.notes %}<p>{{ item.notes }}</p>{% endif %}</article>
+    {% empty %}<p>No evidence yet.</p>{% endfor %}
+  </article>
+  <aside class="review-panel">
+    <h2>Add evidence source</h2>
+    <form method="post">{% csrf_token %}{% for field in evidence_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button type="submit" name="add_evidence" value="1">Add evidence</button></form>
+    <hr>
+    <h2>Record decision</h2>
+    <form method="post">{% csrf_token %}{% for field in review_form %}<div class="field"><label>{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button type="submit">Save review</button></form>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Verifier Review Queue{% endblock %}
+{% block content %}
+{% if expired or expiring %}
+<div class="license-alerts">
+  {% for media in expired %}<div class="breaking-alert license-expired"><strong>Expired photo license:</strong> {{ media.report.headline }} — {{ media.file.name }}</div>{% endfor %}
+  {% for media in expiring %}<div class="breaking-alert license-expiring"><strong>License expiring within 7 days:</strong> {{ media.report.headline }} — {{ media.file.name }} ({{ media.license_expiry|date:"M j, Y" }})</div>{% endfor %}
+</div>
+{% endif %}
+<section class="page-heading"><div><p class="eyebrow">Human verification</p><h1>Review Queue</h1></div></section>
+{% if reports %}
+<div class="card-list">{% for report in reports %}<article class="card"><div class="card-top"><span class="category">{{ report.get_category_display }}</span><span class="status status-{{ report.status }}">{{ report.get_status_display }}</span></div><h2><a href="{% url 'review_report' report.pk %}">{{ report.headline }}</a></h2><p>{{ report.description|truncatewords:24 }}</p><div class="meta"><span>{{ report.location }}</span><span>Submitted {{ report.created_at|date:"M j, Y" }}</span></div></article>{% endfor %}</div>
+{% else %}<div class="empty"><h2>The queue is empty</h2><p>There are no Submitted or Under Review reports.</p></div>{% endif %}
+<section class="submissions-section"><h2>News-check requests</h2>{% if claims %}<div class="card-list">{% for claim in claims %}<article class="card"><div class="card-top"><span class="category">News check</span><span class="status status-{{ claim.status }}">{{ claim.get_status_display }}</span></div><h2><a href="{% url 'review_claim' claim.pk %}">{{ claim.claim|default:"News check request"|truncatewords:20 }}</a></h2><p>{{ claim.context|truncatewords:25 }}</p></article>{% endfor %}</div>{% else %}<div class="empty"><p>No news-check requests are waiting.</p></div>{% endif %}</section>
+{% endblock %}

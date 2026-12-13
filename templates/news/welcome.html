@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Welcome to Truthly{% endblock %}
+{% block body_class %}welcome-page{% endblock %}
+{% block content %}
+<div class="truthly-splash" data-truthly-splash role="dialog" aria-label="Truthly welcome" aria-modal="true">
+  <div class="truthly-splash-brand" aria-hidden="true">Truthly</div>
+  <svg class="truthly-splash-art" viewBox="0 0 440 530" aria-hidden="true">
+    <defs>
+      <clipPath id="truthly-splash-color-wipe">
+        <circle data-truthly-splash-reveal cx="220" cy="265" r="0">
+          <animate data-truthly-splash-animation attributeName="r" from="0" to="620" dur="900ms" fill="freeze" begin="indefinite"></animate>
+        </circle>
+      </clipPath>
+    </defs>
+    <g class="truthly-splash-color" clip-path="url(#truthly-splash-color-wipe)">
+      <rect x="62" y="70" width="286" height="355" rx="12" fill="#fffdf8"></rect>
+      <rect x="62" y="70" width="286" height="52" rx="12" fill="#174e58"></rect>
+      <rect x="62" y="122" width="286" height="303" fill="#f4f0e6"></rect>
+      <rect x="88" y="174" width="128" height="96" rx="4" fill="#d9e6e2"></rect>
+      <rect x="238" y="174" width="84" height="96" rx="4" fill="#a98a41"></rect>
+      <path d="M88 302H322V374H88Z" fill="#e9ddd0"></path>
+      <circle cx="334" cy="378" r="64" fill="#174e58"></circle>
+      <path d="M290 422L262 450" stroke="#174e58" stroke-width="18" stroke-linecap="round"></path>
+      <circle cx="334" cy="378" r="43" fill="#fffdf8"></circle>
+      <path d="M312 378l16 17 29-38" fill="none" stroke="#174e58" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+    </g>
+    <g class="truthly-splash-line" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="62" y="70" width="286" height="355" rx="12"></rect>
+      <path d="M88 122H322M88 148H322"></path>
+      <path d="M88 174H216M88 198H216M88 222H216M88 246H216M88 270H216"></path>
+      <path d="M238 174H322M238 198H322M238 222H322M238 246H322M238 270H322"></path>
+      <path d="M88 302H322M88 326H322M88 350H322M88 374H322"></path>
+      <circle cx="334" cy="378" r="64"></circle>
+      <path d="M290 422L262 450"></path>
+      <circle cx="334" cy="378" r="43"></circle>
+      <path d="M312 378l16 17 29-38"></path>
+    </g>
+  </svg>
+</div>
+<section class="welcome">
+  <div class="welcome-copy">
+    <p class="eyebrow">A clearer view of the news</p>
+    <h1>Beyond the headlines, <span>discover the truth.</span></h1>
+    <p class="welcome-lead">Read community news, share an article, or check a claim. Truthly helps you keep the story, context, and evidence together—without presenting any check as guaranteed truth.</p>
+    <div class="welcome-actions">
+      <a class="button welcome-primary" href="{% url 'register' %}" aria-label="Register for Truthly">Register</a>
+      <a class="button secondary welcome-secondary" href="{% url 'login' %}" aria-label="Log in to Truthly">Log in</a>
+    </div>
+  </div>
+  <div class="welcome-visual" data-welcome-art role="img" aria-label="An editorial illustration showing a newspaper, a reading lens, and a clear checkmark">
+    <svg class="welcome-sketch" viewBox="0 0 440 530" aria-hidden="true">
+      <defs>
+        <clipPath id="welcome-color-wipe">
+          <circle data-welcome-reveal cx="220" cy="265" r="620"></circle>
+        </clipPath>
+      </defs>
+
+      <g class="welcome-color-art" clip-path="url(#welcome-color-wipe)">
+        <rect x="62" y="70" width="286" height="355" rx="12" fill="#fffdf8"></rect>
+        <rect x="62" y="70" width="286" height="52" rx="12" fill="#174e58"></rect>
+        <rect x="62" y="122" width="286" height="303" fill="#f4f0e6"></rect>
+        <rect x="88" y="174" width="128" height="96" rx="4" fill="#d9e6e2"></rect>
+        <rect x="238" y="174" width="84" height="96" rx="4" fill="#a98a41"></rect>
+        <path d="M88 302H322V374H88Z" fill="#e9ddd0"></path>
+        <circle cx="334" cy="378" r="64" fill="#174e58"></circle>
+        <path d="M290 422L262 450" stroke="#174e58" stroke-width="18" stroke-linecap="round"></path>
+        <circle cx="334" cy="378" r="43" fill="#fffdf8"></circle>
+        <path d="M312 378l16 17 29-38" fill="none" stroke="#174e58" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect x="112" y="90" width="136" height="12" rx="6" fill="#fffdf8"></rect>
+      </g>
+
+      <g class="welcome-line-art welcome-line-art-front" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="62" y="70" width="286" height="355" rx="12"></rect>
+        <path d="M88 122H322M88 148H322"></path>
+        <path d="M88 174H216M88 198H216M88 222H216M88 246H216M88 270H216"></path>
+        <path d="M238 174H322M238 198H322M238 222H322M238 246H322M238 270H322"></path>
+        <path d="M88 302H322M88 326H322M88 350H322M88 374H322"></path>
+        <circle cx="334" cy="378" r="64"></circle>
+        <path d="M290 422L262 450"></path>
+        <circle cx="334" cy="378" r="43"></circle>
+        <path d="M312 378l16 17 29-38"></path>
+      </g>
+    </svg>
+    <div class="welcome-visual-copy">
+      <strong>Read. Check. Understand.</strong>
+      <span>Community news with context.</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Submit a Report{% endblock %}
+{% block content %}
+<div class="form-page"><h1>{% if form.instance.pk and report.status == "draft" %}Edit draft article{% else %}Submit news{% endif %}</h1><p>Write the article clearly. Articles are published only after the uploaded image passes the license check.</p>
+<form class="submission-form" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+  <section class="check-note">
+    {% if license_check_done %}
+    <article class="evidence" aria-label="Text classifier result">
+      <strong>Article text demo prediction</strong>
+      {% if report.ai_assessment_outcome %}<p>{{ report.ai_assessment_outcome }}</p>{% else %}<p>Not enough text to assess.</p>{% endif %}
+      {% if report.ai_assessment_explanation %}<p>{{ report.ai_assessment_explanation }}</p>{% endif %}
+    </article>
+    {% endif %}
+    <div class="check-note-heading"><h2>Image preview & license check</h2><span class="status status-draft">{% if license_check_done %}Checked{% else %}Checks pending{% endif %}</span></div>
+    <div class="image-preview" data-image-preview aria-live="polite">{% if report.media.all.0 %}<img src="{{ report.media.all.0.file.url }}" alt="Preview of the selected article image">{% else %}<p>No image selected.</p>{% endif %}</div>
+    {% if license_check_done and report.media.all %}
+      {% for item in report.media.all %}
+      <article class="evidence license-card {% if item.license_status == "valid" or item.license_status == "expiring-soon" %}valid{% elif item.license_status == "expired" %}expired{% elif item.license_status == "restricted" or item.license_status == "region-restricted" or item.license_status == "revoked" %}restricted{% else %}unknown{% endif %}" data-license-card>
+        <strong>{% if item.license_status == "valid" %}VALID{% elif item.license_status == "expired" %}EXPIRED{% elif item.license_status == "expiring-soon" %}EXPIRING SOON{% elif item.license_status == "restricted" or item.license_status == "region-restricted" or item.license_status == "revoked" %}RESTRICTED{% else %}UNKNOWN{% endif %}</strong>
+        {% if item.license_status == "unknown" %}<p>License status unknown — publishing is blocked until valid rights are confirmed.</p>{% endif %}
+        {% if item.license_status == "expired" %}<p>This matching demo license has expired. Publishing is blocked.</p>{% endif %}
+        {% if item.license_status == "restricted" or item.license_status == "region-restricted" or item.license_status == "revoked" %}<p>{{ item.license_detail }} Publishing is blocked.</p>{% endif %}
+        {% if item.license_source %}<p>Source: <a href="{{ item.license_source }}" target="_blank">{{ item.license_source }}</a></p>{% endif %}
+        {% if item.rights_holder %}<p>Rights holder: {{ item.rights_holder }}</p>{% endif %}
+        {% if item.license_type %}<p>License type: {{ item.license_type }}</p>{% endif %}
+        {% if item.license_reference %}<p>License/reference: {{ item.license_reference }}</p>{% endif %}
+        {% if item.license_terms %}<p>License terms: {{ item.license_terms }}</p>{% endif %}
+        {% if item.license_expiry %}<p>Expiry date: {{ item.license_expiry|date:"M j, Y" }}</p>{% endif %}
+        {% if item.permitted_regions %}<p>Permitted region: {{ item.permitted_regions }}</p>{% endif %}
+        {% if item.commercial_use %}<p>Commercial use: {{ item.commercial_use|title }}</p>{% endif %}
+        {% if item.attribution_requirement %}<p>Attribution terms: {{ item.attribution_requirement }}</p>{% endif %}
+        {% if item.license_detail %}<p><small>Mock/demo DAM data: {{ item.license_detail }}</small></p>{% endif %}
+      </article>
+      {% endfor %}
+    {% elif report and not report.media.all %}
+      <article class="evidence"><strong>No image attached</strong><p>The project’s existing no-image publishing behavior applies.</p></article>
+    {% endif %}
+    <dl class="image-check-grid">
+      <div><dt>Content-region restriction</dt><dd>{% if report.restriction_status == "found" %}Restriction record found — {{ report.restriction_region }}{% elif report.restriction_status == "none" %}No matching restriction record{% else %}Not checked{% endif %}</dd></div>
+    </dl>
+  </section>
+  <div class="form-actions">
+    {% if report.pk %}<a class="button secondary" href="{% url 'edit_report' report.pk %}">Edit and retry</a>{% endif %}
+    <button type="submit" name="action" value="draft" class="secondary">Save as draft</button>
+    <button type="submit" name="action" value="submit" class="secondary">Submit article</button>
+    <button type="submit" name="action" value="check_article" class="secondary" data-check-license>Check article and image</button>
+    {% if license_check_done %}
+      {% if not report.media.all %}
+        <button type="submit" name="action" value="publish">Publish to feed</button>
+      {% else %}
+        {% for item in report.media.all %}
+          {% if item.license_status == "valid" or item.license_status == "expiring-soon" %}
+            <button type="submit" name="action" value="publish" data-publish-button>Publish to feed</button>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endif %}
+  </div>
+</form></div>
+{% endblock %}

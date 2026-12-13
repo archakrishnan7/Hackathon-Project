@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Request a News Check{% endblock %}
+{% block content %}
+<div class="form-page"><p class="eyebrow">News verification request</p><h1>Request a News Check</h1><p>Share a source link or upload photo/video media, plus any context that will help with the check.</p>
+<form class="news-check-form" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <div class="field{% if field.name == 'heard_from_other' %} conditional-source-field{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == "source_link" or field.name == "claim" or field.name == "photo_or_video" %}<span class="optional-label"> (at least one is required)</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <div class="check-note"><h2>Image preview</h2><div class="image-preview" data-image-preview aria-live="polite"><p>No image selected.</p></div></div>
+  <button type="submit" class="full-button" data-check-submit>Check This News</button>
+  <div class="loading-state" data-check-loading hidden><span aria-hidden="true">◷</span> Running the local demo classifier…</div>
+</form></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% load verifier_tags %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Truthly{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/truthly.js" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="site-header">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'feed' %}{% else %}{% url 'welcome' %}{% endif %}">Truthly</a>
+    <button class="mobile-menu-button" type="button" aria-expanded="false" aria-controls="main-navigation" data-mobile-menu>Menu</button>
+    <nav id="main-navigation" class="main-navigation" aria-label="Main navigation">
+      {% if user.is_authenticated %}
+        <a href="{% url 'feed' %}">Home</a>
+        <a href="{% url 'submit_report' %}">Submit News</a>
+        <a href="{% url 'verify_claim' %}">Check News</a>
+        <a href="{% url 'my_reports' %}">My Submissions</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <details class="profile-menu"><summary>{{ user.first_name|default:user.username }}</summary><div class="profile-dropdown"><a href="{% url 'my_reports' %}">My Submissions</a><a href="{% url 'submit_report' %}">Submit News</a><a href="{% url 'verify_claim' %}">Request a News Check</a>{% if user|is_verifier %}<a href="{% url 'review_queue' %}">Verifier Review</a>{% endif %}<a href="{% url 'profile' %}">Profile</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Log out</button></form></div></details>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a class="button small" href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% if messages %}
+      {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>© 2026 Truthly. All rights reserved.</footer>
+</body>
+</html>
